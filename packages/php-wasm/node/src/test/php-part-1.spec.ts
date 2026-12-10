@@ -112,6 +112,9 @@ phpLoaderOptions.forEach((options) => {
 				expect(streamed.stderr).toBeInstanceOf(ReadableStream);
 				expect(streamed.exitCode).toBeInstanceOf(Promise);
 				expect(streamed.headers).toBeInstanceOf(Promise);
+				// runStream() can resolve before the request starts. Let it
+				// finish before afterEach() exits the runtime.
+				await streamed.exitCode;
 			});
 
 			it('should provide stdout bytes through stdoutBytes property', async () => {
