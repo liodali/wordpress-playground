@@ -58,6 +58,12 @@ node bench-cli.mjs --out=cli-memory.jsonl --scenario=memory --force-gc --reps=2 
 node bench-runtime.mjs --out=runtime.jsonl --layouts=$CLI --iterations=10
 ./footprint-growth.sh /tmp/bench/cli-candidate 9613
 
+# Trunk's file cache and no OPcache, on the candidate build.
+node make-cli-layout.mjs ../.. /tmp/bench/cli-filecache
+node use-file-cache.mjs /tmp/bench/cli-filecache
+node bench-cli.mjs --out=cli-no-opcache.jsonl --php=8.5,8.0,7.4 \
+  --layouts=baseline:/tmp/bench/cli-filecache,candidate:/tmp/bench/cli-candidate,nocache:/tmp/bench/cli-candidate:--php-ini+opcache.enable+0+--php-ini+opcache.enable_cli+0
+
 node summarize.mjs cli.jsonl > results/cli.md
 ```
 

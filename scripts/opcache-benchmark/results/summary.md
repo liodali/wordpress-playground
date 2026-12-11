@@ -9,7 +9,8 @@
 
 Detailed tables: [cli.md](cli.md), [website.md](website.md),
 [woocommerce.md](woocommerce.md), [rotation.md](rotation.md),
-[memory.md](memory.md), [runtime-startup.md](runtime-startup.md).
+[memory.md](memory.md), [runtime-startup.md](runtime-startup.md),
+[no-opcache.md](no-opcache.md).
 
 ## Environment
 
@@ -49,6 +50,7 @@ Detailed tables: [cli.md](cli.md), [website.md](website.md),
 | Rotation: CLI with 1 worker (8.5, 8.0, 7.4), website (8.5, 8.0, 7.4, next) | 1 each                           | 850 (CLI) or 900 (web) sequential requests, two rotations                                                                        |
 | Memory with garbage collection forced every second (8.5, 8.0, 7.4, JSPI)   | 2 each                           | as CLI main, 20 samples per URL                                                                                                  |
 | Runtime startup in Node.js                                                 | 10 each                          | 1                                                                                                                                |
+| CLI without OPcache: 8.5, 8.0, 7.4 × 2 modes × 3 variants                  | 3 each (54)                      | as CLI main                                                                                                                      |
 
 Every value below is the median of the per-run medians. The ranges span all
 versions and modes. The detailed tables give each configuration's min–max and
@@ -76,6 +78,38 @@ pooled p50/p90/p99/max.
 | Rotation request, website                       | 1.39–1.65 s           | 1.37–1.55 s        | same              |
 | New runtime: first script, which starts OPcache | 13–21 ms              | 19–33 ms           | +5 to +18 ms      |
 | New runtime: linear memory                      | 64 MiB                | 83–98 MiB          | +19 to +34 MiB    |
+
+### Without OPcache
+
+A separate CLI pass compares three variants on the candidate build
+([no-opcache.md](no-opcache.md)):
+
+- trunk's file-cache settings, restored with `use-file-cache.mjs`;
+- the memory cache;
+- OPcache off (`--php-ini opcache.enable 0`).
+
+The file-cache variant is within 0–7% of trunk's runs above. The memory cache
+differs from its runs above by the same amount, so this is day-to-day drift.
+
+| Metric (PHP 8.5, 8.0, 7.4)               | File cache      | OPcache off  | Memory cache |
+| ---------------------------------------- | --------------- | ------------ | ------------ |
+| CLI warm `/`                             | 385–431 ms      | 201–230 ms   | 77–111 ms    |
+| CLI warm `/wp-admin/`                    | 423–485 ms      | 226–267 ms   | 87–140 ms    |
+| CLI concurrent throughput                | 12.6–14.6 req/s | 23–28 req/s  | 49–70 req/s  |
+| CLI first page view (two unused workers) | 995–1087 ms     | 608–634 ms   | 918–981 ms   |
+| CLI PHP linear memory per worker         | 133–159 MiB     | 111–133 MiB  | 107–118 MiB  |
+| CLI process footprint peak (6 workers)   | 2.49–2.76 GB    | 2.44–2.70 GB | 2.68–2.93 GB |
+
+- **Trunk's file cache is slower than no OPcache.** Warm requests take
+  1.8–1.9× as long. Every request loads and checks each cached script from
+  the host disk. Which part of that costs most was not measured.
+- **The memory cache is 1.9–2.7× faster than no OPcache** in warm latency
+  and throughput.
+- **Without OPcache, a worker's first request is the fastest.** With the memory
+  cache, it costs about 50% more, because it fills the cache. From the second
+  request on, the memory cache is faster.
+- **Without OPcache, the footprint peak is the lowest.** The memory cache
+  adds 9–11%, the file cache 0–4%.
 
 ### Memory
 
