@@ -66,7 +66,7 @@ pooled p50/p90/p99/max.
 | CLI first request on each worker                | 429–499 ms            | 297–384 ms         | −22 to −38%       |
 | CLI startup to ready                            | 5.6–6.7 s             | 5.1–5.7 s          | −1 to −19%        |
 | CLI PHP linear memory per worker                | 133–159 MiB           | 107–120 MiB        | −9 to −29%        |
-| CLI process footprint peak (6 workers)          | 2.45–2.76 GB          | 2.66–2.93 GB       | +6 to +10%        |
+| CLI process footprint peak (6 workers)          | 2448–2764 MiB         | 2658–2932 MiB      | +6 to +10%        |
 | Website warm `/`                                | 67–84 ms              | 54–73 ms           | **−7 to −21%**    |
 | Website warm `/wp-admin/`                       | 81–126 ms             | 66–111 ms          | −8 to −18%        |
 | Website concurrent throughput                   | 13–16 req/s           | 15–20 req/s        | +11 to +28%       |
@@ -91,14 +91,14 @@ A separate CLI pass compares three variants on the candidate build
 The file-cache variant is within 0–7% of trunk's runs above. The memory cache
 differs from its runs above by the same amount, so this is day-to-day drift.
 
-| Metric (PHP 8.5, 8.0, 7.4)               | File cache      | OPcache off  | Memory cache |
-| ---------------------------------------- | --------------- | ------------ | ------------ |
-| CLI warm `/`                             | 385–431 ms      | 201–230 ms   | 77–111 ms    |
-| CLI warm `/wp-admin/`                    | 423–485 ms      | 226–267 ms   | 87–140 ms    |
-| CLI concurrent throughput                | 12.6–14.6 req/s | 23–28 req/s  | 49–70 req/s  |
-| CLI first page view (two unused workers) | 995–1087 ms     | 608–634 ms   | 918–981 ms   |
-| CLI PHP linear memory per worker         | 133–159 MiB     | 111–133 MiB  | 107–118 MiB  |
-| CLI process footprint peak (6 workers)   | 2.49–2.76 GB    | 2.44–2.70 GB | 2.68–2.93 GB |
+| Metric (PHP 8.5, 8.0, 7.4)               | File cache      | OPcache off   | Memory cache  |
+| ---------------------------------------- | --------------- | ------------- | ------------- |
+| CLI warm `/`                             | 385–431 ms      | 201–230 ms    | 77–111 ms     |
+| CLI warm `/wp-admin/`                    | 423–485 ms      | 226–267 ms    | 87–140 ms     |
+| CLI concurrent throughput                | 12.6–14.6 req/s | 23–28 req/s   | 49–70 req/s   |
+| CLI first page view (two unused workers) | 995–1087 ms     | 608–634 ms    | 918–981 ms    |
+| CLI PHP linear memory per worker         | 133–159 MiB     | 111–133 MiB   | 107–118 MiB   |
+| CLI process footprint peak (6 workers)   | 2489–2764 MiB   | 2437–2701 MiB | 2679–2932 MiB |
 
 - **Trunk's file cache is slower than no OPcache.** Warm requests take
   1.8–1.9× as long. Every request loads and checks each cached script from
